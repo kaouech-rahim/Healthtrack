@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}"
+      xmlns:th="http://www.thymeleaf.org">
+<head><title>Prendre un Rendez-vous - HealthTrack</title></head>
+<body>
+<main>
+    <div class="container my-5">
+        <h1 class="display-5 fw-bold mb-4">
+            <i class="fas fa-calendar-plus me-2 text-primary"></i>Prendre un Rendez-vous
+        </h1>
+
+        <!-- Étape 1 : filtre spécialité -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <label for="specialiteFilter" class="form-label fw-bold fs-5">
+                            <i class="fas fa-stethoscope me-2 text-primary"></i>Choisissez une spécialité
+                        </label>
+                        <select class="form-select form-select-lg" id="specialiteFilter">
+                            <option value="">-- Sélectionnez une spécialité --</option>
+                            <option th:each="s : ${specialites}" th:value="${s}" th:text="${s}"></option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message aucun médecin localisé -->
+        <div id="noMapMessage" class="alert alert-warning text-center" style="display:none;">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            Aucun médecin de cette spécialité n'a de localisation enregistrée.
+        </div>
+
+        <!-- Étape 2 : carte avec marqueurs -->
+        <div id="mapSection" style="display:none;">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-3">
+                    <p class="text-muted mb-2 small">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Cliquez sur un marqueur pour voir les informations du médecin
+                    </p>
+                    <div id="map" style="height:450px; width:100%; border-radius:.375rem; position:relative; z-index:0;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Étape 3 : infos médecin + calendrier -->
+        <div id="rdvSection" style="display:none;">
+            <div class="row">
+                <div class="col-lg-8">
+
+                    <!-- Carte infos médecin sélectionné -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3 flex-shrink-0"
+                                     style="width:50px;height:50px;font-size:1.4rem;">
+                                    <i class="fas fa-user-md"></i>
+                                </div>
+                                <div>
+                                    <h5 class="mb-0 fw-bold" id="doctorName"></h5>
+                                    <span class="badge bg-primary mt-1" id="doctorSpecialite"></span>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-success w-100" id="showCalendarBtn">
+                                <i class="fas fa-calendar-alt me-2"></i>Voir les créneaux disponibles
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Calendrier + formulaire (masqué jusqu'au clic) -->
+                    <div id="calendarSection" style="display:none;">
+                        <form th:action="@{/rendezvous/creer}" method="post" id="rdvForm">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <input type="hidden" id="medecinId"      name="medecinId"/>
+                            <input type="hidden" id="dateRendezVous" name="dateRendezVous"/>
+
+                            <div class="card border-0 shadow-sm mb-4">
+                                <div class="card-body p-4">
+                                    <h5 class="fw-bold mb-3">
+                                        <i class="fas fa-calendar me-2 text-primary"></i>Calendrier des disponibilités
+                                    </h5>
+
+                                    <div class="d-flex align-items-center mb-3">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" id="prevMonth">
+                                            <i class="fas fa-chevron-left"></i>
+                                        </button>
+                                        <span class="mx-3 fw-bold fs-5" id="monthLabel"></span>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" id="nextMonth">
+                                            <i class="fas fa-chevron-right"></i>
+                                        </button>
+                                    </div>
+
+                                    <div id="calendarGrid" class="row g-2 mb-3"></div>
+
+                                    <div id="slotsContainer" class="mb-3" style="display:none;">
+                                        <label class="form-label fw-bold">
+                                            <i class="fas fa-clock me-2 text-primary"></i>Créneaux disponibles :
+                                        </label>
+                                        <div id="slotsList" class="d-flex flex-wrap gap-2"></div>
+                                    </div>
+
+                                    <div id="selectedInfo" class="alert alert-success" style="display:none;">
+                                        <i class="fas fa-check-circle me-2"></i>
+                                        Créneau sélectionné : <strong id="selectedText"></strong>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary btn-lg w-100 mt-2" id="submitBtn" disabled>
+                                        <i class="fas fa-check me-2"></i>Confirmer le rendez-vous
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+
+                <div class="col-lg-4 mt-4 mt-lg-0">
+                    <div class="card border-0 shadow-sm bg-light">
+                        <div class="card-body p-4">
+                            <h5><i class="fas fa-info-circle me-2 text-primary"></i>Informations</h5>
+                            <hr/>
+                            <p><i class="fas fa-clock me-2 text-muted"></i>Horaires : <strong>08h00 – 16h00</strong></p>
+                            <p><i class="fas fa-calendar-day me-2 text-muted"></i>Disponible 7j/7</p>
+                            <p class="text-muted small">Les créneaux en vert sont disponibles.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        var map = null, selectedMedecinId = null;
+        var currentYear, currentMonth;
+
+        $(document).ready(function () {
+            var now = new Date();
+            currentYear  = now.getFullYear();
+            currentMonth = now.getMonth() + 1;
+
+            // ── Étape 1 : sélection spécialité ───────────────────────────────
+            $('#specialiteFilter').on('change', function () {
+                var spec = $(this).val();
+                $('#noMapMessage').hide();
+                $('#mapSection').hide();
+                $('#rdvSection').hide();
+                $('#calendarSection').hide();
+                selectedMedecinId = null;
+
+                if (!spec) return;
+
+                $.getJSON('/rendezvous/medecins-par-specialite?specialite=' + encodeURIComponent(spec),
+                    function (medecins) {
+                        if (!medecins || medecins.length === 0) {
+                            $('#noMapMessage').show();
+                            return;
+                        }
+                        $('#mapSection').show();
+                        initOrUpdateMap(medecins);
+                    }
+                );
+            });
+
+            // ── Navigation calendrier ────────────────────────────────────────
+            $('#prevMonth').on('click', function () {
+                currentMonth--;
+                if (currentMonth < 1) { currentMonth = 12; currentYear--; }
+                loadCalendar();
+            });
+            $('#nextMonth').on('click', function () {
+                currentMonth++;
+                if (currentMonth > 12) { currentMonth = 1; currentYear++; }
+                loadCalendar();
+            });
+
+            // ── Afficher le calendrier ───────────────────────────────────────
+            $('#showCalendarBtn').on('click', function () {
+                $('#calendarSection').slideDown(300, function () { loadCalendar(); });
+                $(this).prop('disabled', true)
+                       .html('<i class="fas fa-calendar-check me-2"></i>Calendrier ouvert');
+            });
+        });
+
+        // ── Initialise ou met à jour la carte ────────────────────────────────
+        function initOrUpdateMap(medecins) {
+            delete L.Icon.Default.prototype._getIconUrl;
+            L.Icon.Default.mergeOptions({
+                iconUrl:       'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+                iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+                shadowUrl:     'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png'
+            });
+
+            if (!map) {
+                map = L.map('map').setView([33.8869, 9.5375], 6);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors', maxZoom: 19
+                }).addTo(map);
+            } else {
+                map.eachLayer(function (layer) {
+                    if (layer instanceof L.Marker) map.removeLayer(layer);
+                });
+            }
+
+            setTimeout(function () { map.invalidateSize(); }, 150);
+
+            var bounds = [];
+            medecins.forEach(function (m) {
+                var popupHtml =
+                    '<div style="min-width:210px;">' +
+                    '<div class="fw-bold mb-1"><i class="fas fa-user-md me-1 text-primary"></i>Dr. ' +
+                        escHtml(m.prenom) + ' ' + escHtml(m.nom) + '</div>' +
+                    '<div class="text-muted small mb-2">' + escHtml(m.specialite) + '</div>' +
+                    '<button class="btn btn-primary btn-sm w-100" ' +
+                        'onclick="selectMedecin(' + m.id + ',\'' + escJs(m.prenom + ' ' + m.nom) +
+                        '\',\'' + escJs(m.specialite) + '\')">' +
+                        '<i class="fas fa-calendar-plus me-1"></i>Prendre rendez-vous</button>' +
+                    '</div>';
+
+                L.marker([m.lat, m.lng]).addTo(map).bindPopup(popupHtml);
+                bounds.push([m.lat, m.lng]);
+            });
+
+            if (bounds.length > 0) {
+                map.fitBounds(bounds, { padding: [50, 50], maxZoom: 13 });
+            }
+        }
+
+        // ── Sélection d'un médecin depuis la popup ───────────────────────────
+        function selectMedecin(id, nom, specialite) {
+            selectedMedecinId = id;
+            $('#medecinId').val(id);
+            $('#doctorName').text('Dr. ' + nom);
+            $('#doctorSpecialite').text(specialite);
+            $('#showCalendarBtn').prop('disabled', false)
+                                 .html('<i class="fas fa-calendar-alt me-2"></i>Voir les créneaux disponibles');
+            $('#calendarSection').hide();
+            $('#selectedInfo').hide();
+            $('#submitBtn').prop('disabled', true);
+            $('#dateRendezVous').val('');
+            $('#rdvSection').slideDown(300);
+            $('html,body').animate({ scrollTop: $('#rdvSection').offset().top - 80 }, 400);
+        }
+
+        // ── Chargement calendrier ────────────────────────────────────────────
+        function loadCalendar() {
+            if (!selectedMedecinId) return;
+            $('#monthLabel').text(getMonthName(currentMonth) + ' ' + currentYear);
+            $.getJSON('/rendezvous/available-slots?medecinId=' + selectedMedecinId +
+                      '&year=' + currentYear + '&month=' + currentMonth, renderCalendar);
+        }
+
+        function renderCalendar(data) {
+            var grid = $('#calendarGrid').empty();
+            $('#slotsContainer').hide();
+            Object.values(data).forEach(function (d) {
+                var available = d.available.length > 0;
+                var cls = available ? 'btn-outline-success' : 'btn-outline-secondary';
+                $('<div class="col-auto">').append(
+                    $('<button type="button" class="btn btn-sm ' + cls + '">')
+                        .text(d.day + ' ' + getShortDay(d.dayOfWeek))
+                        .prop('disabled', !available)
+                        .on('click', function () { showSlots(d); })
+                ).appendTo(grid);
+            });
+        }
+
+        function showSlots(dayData) {
+            var list = $('#slotsList').empty();
+            dayData.available.forEach(function (h) {
+                var label = (h < 10 ? '0' + h : h) + ':00';
+                $('<button type="button" class="btn btn-sm btn-outline-primary">')
+                    .text(label)
+                    .on('click', function () {
+                        var dt = dayData.date + 'T' + (h < 10 ? '0' + h : h) + ':00:00';
+                        $('#dateRendezVous').val(dt);
+                        $('#selectedText').text(dayData.date + ' à ' + label);
+                        $('#selectedInfo').show();
+                        $('#submitBtn').prop('disabled', false);
+                    })
+                    .appendTo(list);
+            });
+            $('#slotsContainer').show();
+        }
+
+        function escHtml(s) {
+            return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+        function escJs(s) { return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+
+        var months   = ['Janvier','Février','Mars','Avril','Mai','Juin',
+                        'Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+        var shortDays = { MONDAY:'Lun', TUESDAY:'Mar', WEDNESDAY:'Mer', THURSDAY:'Jeu',
+                          FRIDAY:'Ven', SATURDAY:'Sam', SUNDAY:'Dim' };
+
+        function getMonthName(m) { return months[m - 1]; }
+        function getShortDay(d)  { return shortDays[d] || d.substring(0,3); }
+    </script>
+</main>
+</body>
+</html>

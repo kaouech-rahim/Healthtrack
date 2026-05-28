@@ -1,0 +1,30 @@
+# Build Maven
+target/
+
+# Base de données SQLite (données locales, ne pas commiter)
+*.db
+*.sqlite
+
+# Fichiers uploadés par les utilisateurs (données, ne pas commiter)
+uploads/
+
+# Logs
+*.log
+logs/
+
+# IDE IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# IDE VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Variables d'environnement locales
+.env
+*.env.local

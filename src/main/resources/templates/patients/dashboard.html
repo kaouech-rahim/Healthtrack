@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Mes Rendez-vous - HealthTrack</title>
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css"/>
+</head>
+<body>
+<main>
+    <div class="container my-5">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="display-5 fw-bold">
+                    <i class="fas fa-calendar-alt me-2 text-primary"></i>
+                    Bonjour, <span th:text="${user?.prenom}"></span> !
+                </h1>
+                <p class="text-muted">Gérez vos rendez-vous médicaux</p>
+            </div>
+        </div>
+
+        <!-- Actions rapides -->
+        <div class="row mb-4" data-aos="fade-up">
+            <div class="col-md-4 mb-3">
+                <a th:href="@{/rendezvous/creer}" class="card border-0 shadow-sm h-100 text-decoration-none">
+                    <div class="card-body text-center p-4">
+                        <i class="fas fa-calendar-plus fa-3x text-primary mb-3"></i>
+                        <h5>Prendre un rendez-vous</h5>
+                        <p class="text-muted small">Réservez avec un médecin</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4 mb-3">
+                <a th:href="@{/patients/rapports}" class="card border-0 shadow-sm h-100 text-decoration-none">
+                    <div class="card-body text-center p-4">
+                        <i class="fas fa-file-medical fa-3x text-success mb-3"></i>
+                        <h5>Mes rapports médicaux</h5>
+                        <p class="text-muted small">Consultez vos dossiers</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4 mb-3">
+                <a th:href="@{/account/profile}" class="card border-0 shadow-sm h-100 text-decoration-none">
+                    <div class="card-body text-center p-4">
+                        <i class="fas fa-user-edit fa-3x text-info mb-3"></i>
+                        <h5>Mon Profil</h5>
+                        <p class="text-muted small">Modifier vos informations</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- RDV planifiés -->
+        <div class="card border-0 shadow-sm mb-4" data-aos="fade-up">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock me-2"></i>
+                    Rendez-vous planifiés (<span th:text="${#lists.size(rendezVousPlanifies)}"></span>)
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive" th:if="${not #lists.isEmpty(rendezVousPlanifies)}">
+                    <table class="table table-hover" id="tablePlanifies">
+                        <thead>
+                            <tr><th>Date / Heure</th><th>Médecin</th><th>Spécialité</th><th>Statut</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="rdv : ${rendezVousPlanifies}">
+                                <td th:text="${#temporals.format(rdv.dateRendezVous, 'dd/MM/yyyy HH:mm')}"></td>
+                                <td>
+                                    Dr. <span th:text="${rdv.medecin?.user?.prenom}"></span>
+                                    <span th:text="${rdv.medecin?.user?.nom}"></span>
+                                </td>
+                                <td th:text="${rdv.medecin?.specialite}"></td>
+                                <td>
+                                    <span th:text="${rdv.statut}"
+                                          th:class="${rdv.statut == 'Confirmé' ? 'badge bg-success' :
+                                                      rdv.statut == 'En attente' ? 'badge bg-warning' : 'badge bg-secondary'}">
+                                    </span>
+                                </td>
+                                <td>
+                                    <form th:action="@{/patients/annuler-rendezvous}" method="post" class="d-inline"
+                                          th:if="${rdv.statut != 'Annulé' and rdv.statut != 'Terminé'}">
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                        <input type="hidden" name="rendezVousId" th:value="${rdv.rendezVousID}"/>
+                                        <button type="submit" class="btn btn-sm btn-danger"
+                                                onclick="return confirm('Annuler ce rendez-vous ?')">
+                                            <i class="fas fa-times me-1"></i>Annuler
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="alert alert-info" th:if="${#lists.isEmpty(rendezVousPlanifies)}">
+                    <i class="fas fa-info-circle me-2"></i>Aucun rendez-vous planifié.
+                    <a th:href="@{/rendezvous/creer}" class="alert-link">Prendre un rendez-vous</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historique -->
+        <div class="card border-0 shadow-sm" data-aos="fade-up">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-history me-2"></i>
+                    Historique (<span th:text="${#lists.size(rendezVousPasses)}"></span>)
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive" th:if="${not #lists.isEmpty(rendezVousPasses)}">
+                    <table class="table table-hover" id="tableHistorique">
+                        <thead>
+                            <tr><th>Date / Heure</th><th>Médecin</th><th>Spécialité</th><th>Statut</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="rdv : ${rendezVousPasses}">
+                                <td th:text="${#temporals.format(rdv.dateRendezVous, 'dd/MM/yyyy HH:mm')}"></td>
+                                <td>
+                                    Dr. <span th:text="${rdv.medecin?.user?.prenom}"></span>
+                                    <span th:text="${rdv.medecin?.user?.nom}"></span>
+                                </td>
+                                <td th:text="${rdv.medecin?.specialite}"></td>
+                                <td>
+                                    <span th:text="${rdv.statut}"
+                                          th:class="${rdv.statut == 'Terminé' ? 'badge bg-success' :
+                                                      rdv.statut == 'Annulé'  ? 'badge bg-danger'  : 'badge bg-secondary'}">
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="alert alert-info" th:if="${#lists.isEmpty(rendezVousPasses)}">
+                    <i class="fas fa-info-circle me-2"></i>Aucun historique disponible.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            var opts = { language: { search: "Rechercher :", info: "_START_ à _END_ / _TOTAL_",
+                paginate: { previous: "Précédent", next: "Suivant" } }, pageLength: 10 };
+            if ($('#tablePlanifies tbody tr').length)  $('#tablePlanifies').DataTable(Object.assign({}, opts, {columnDefs:[{orderable:false,targets:[4]}]}));
+            if ($('#tableHistorique tbody tr').length) $('#tableHistorique').DataTable(opts);
+        });
+    </script>
+</main>
+</body>
+</html>

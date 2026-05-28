@@ -1,0 +1,83 @@
+/* ─── Design System – HealthTrack ──────────────────────────────────────── */
+
+/* ─── Palette & tokens ────────────────────────────────────────────────── */
+:root {
+    --ht-primary:      #0d6efd;
+    --ht-primary-dark: #0a58ca;
+    --ht-success:      #198754;
+    --ht-danger:       #dc3545;
+    --ht-warning:      #ffc107;
+
+    /* light theme */
+    --ht-bg:           #f8f9fa;
+    --ht-surface:      #ffffff;
+    --ht-text:         #212529;
+    --ht-text-muted:   #6c757d;
+    --ht-border:       #dee2e6;
+    --ht-navbar-bg:    #ffffff;
+    --ht-footer-bg:    #f8f9fa;
+    --ht-card-bg:      #ffffff;
+    --ht-input-bg:     #ffffff;
+    --ht-input-border: #ced4da;
+    --ht-input-color:  #212529;
+    --ht-table-stripe: rgba(0, 0, 0, 0.03);
+    --ht-dropdown-bg:  #ffffff;
+
+    /* gradients */
+    --ht-gradient-hero: linear-gradient(135deg, #0d6efd 0%, #0a58ca 40%, #198754 100%);
+
+    /* spacing */
+    --ht-radius:      .5rem;
+    --ht-radius-lg:   .75rem;
+    --ht-shadow:      0 .125rem .5rem rgba(0, 0, 0, .075);
+    --ht-shadow-md:   0 .25rem 1rem rgba(0, 0, 0, .1);
+    --ht-shadow-lg:   0 .5rem 2rem rgba(0, 0, 0, .12);
+
+    /* transition */
+    --ht-transition: .25s ease;
+}
+
+/* ─── Dark theme overrides ─────────────────────────────────────────────── */
+[data-theme="dark"] {
+    --ht-bg:           #121212;
+    --ht-surface:      #1e1e1e;
+    --ht-text:         #e0e0e0;
+    --ht-text-muted:   #9e9e9e;
+    --ht-border:       #333333;
+    --ht-navbar-bg:    #1a1a2e;
+    --ht-footer-bg:    #1a1a2e;
+    --ht-card-bg:      #1e1e1e;
+    --ht-input-bg:     #2c2c2c;
+    --ht-input-border: #444444;
+    --ht-input-color:  #e0e0e0;
+    --ht-table-stripe: rgba(255, 255, 255, 0.03);
+    --ht-dropdown-bg:  #1e1e1e;
+    --ht-shadow:      0 .125rem .5rem rgba(0, 0, 0, .4);
+    --ht-shadow-md:   0 .25rem 1rem rgba(0, 0, 0, .5);
+}
+
+/* ─── Typography ───────────────────────────────────────────────────────── */
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--ht-text);
+    background-color: var(--ht-bg);
+    transition: background-color var(--ht-transition), color var(--ht-transition);
+}
+
+/* ─── Utility classes ──────────────────────────────────────────────────── */
+.text-ht-primary  { color: var(--ht-primary) !important; }
+.bg-ht-surface    { background-color: var(--ht-surface) !important; }
+.border-ht        { border-color: var(--ht-border) !important; }
+
+.ht-shadow        { box-shadow: var(--ht-shadow); }
+.ht-shadow-md     { box-shadow: var(--ht-shadow-md); }
+.ht-shadow-lg     { box-shadow: var(--ht-shadow-lg); }
+
+.ht-radius        { border-radius: var(--ht-radius); }
+.ht-radius-lg     { border-radius: var(--ht-radius-lg); }
+
+/* ─── Transition helpers ───────────────────────────────────────────────── */
+.ht-transition     { transition: all var(--ht-transition); }
+.ht-hover-lift:hover { transform: translateY(-3px); box-shadow: var(--ht-shadow-md); }

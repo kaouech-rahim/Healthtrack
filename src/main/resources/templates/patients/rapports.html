@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}"
+      xmlns:th="http://www.thymeleaf.org">
+<head><title>Mes Rapports Médicaux - HealthTrack</title></head>
+<body>
+<main>
+    <div class="container my-5">
+
+        <div class="d-flex align-items-center mb-4">
+            <a th:href="@{/patients/dashboard}" class="btn btn-outline-secondary me-3">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h1 class="display-5 fw-bold mb-0">
+                <i class="fas fa-file-medical-alt me-2 text-success"></i>Mes Rapports Médicaux
+            </h1>
+        </div>
+
+        <!-- Aucun dossier -->
+        <div class="alert alert-info" th:if="${#lists.isEmpty(dossiers)}">
+            <i class="fas fa-info-circle me-2"></i>Aucun rapport médical disponible pour le moment.
+        </div>
+
+        <!-- Résumé -->
+        <p class="text-muted mb-4" th:if="${not #lists.isEmpty(dossiers)}">
+            <strong th:text="${#lists.size(dossiers)}"></strong> dossier(s) répartis sur
+            <strong th:text="${#maps.size(parMedecin)}"></strong> médecin(s)
+        </p>
+
+        <!-- Une carte par médecin -->
+        <div th:each="entry : ${parMedecin}" class="card border-0 shadow-sm mb-4" data-aos="fade-up">
+
+            <!-- En-tête médecin -->
+            <div class="card-header bg-success text-white d-flex align-items-center">
+                <div class="rounded-circle bg-white text-success d-flex align-items-center justify-content-center me-3 flex-shrink-0"
+                     style="width:42px;height:42px;font-size:1.1rem;">
+                    <i class="fas fa-user-md"></i>
+                </div>
+                <div>
+                    <!-- La clé est "Prenom Nom||Specialite" — on split sur || -->
+                    <h5 class="mb-0 fw-bold">
+                        Dr. <span th:text="${#strings.substringBefore(entry.key, '||')}"></span>
+                    </h5>
+                    <small th:text="${#strings.substringAfter(entry.key, '||')}"></small>
+                </div>
+                <span class="badge bg-light text-success ms-auto fs-6"
+                      th:text="${#lists.size(entry.value)} + ' dossier(s)'"></span>
+            </div>
+
+            <!-- Table dossiers du médecin -->
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Date</th>
+                                <th>N° Dossier</th>
+                                <th>Diagnostic</th>
+                                <th>Traitement</th>
+                                <th class="text-center">PDF</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="d : ${entry.value}">
+                                <td class="ps-3 text-nowrap"
+                                    th:text="${#temporals.format(d.dateConsultation, 'dd/MM/yyyy HH:mm')}"></td>
+                                <td>
+                                    <span class="badge bg-secondary"
+                                          th:text="${d.numeroDossier != null ? d.numeroDossier : 'N/A'}"></span>
+                                </td>
+                                <td>
+                                    <span th:if="${d.diagnostic != null and !d.diagnostic.isEmpty()}"
+                                          th:text="${#strings.abbreviate(d.diagnostic, 60)}"></span>
+                                    <span th:unless="${d.diagnostic != null and !d.diagnostic.isEmpty()}"
+                                          class="text-muted fst-italic">Non renseigné</span>
+                                </td>
+                                <td>
+                                    <span th:if="${d.traitement != null and !d.traitement.isEmpty()}"
+                                          th:text="${#strings.abbreviate(d.traitement, 60)}"></span>
+                                    <span th:unless="${d.traitement != null and !d.traitement.isEmpty()}"
+                                          class="text-muted fst-italic">Non renseigné</span>
+                                </td>
+                                <td class="text-center">
+                                    <a th:href="@{/patients/telecharger-rapport(dossierId=${d.dossierID})}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-download me-1"></i>PDF
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+</body>
+</html>

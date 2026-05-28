@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}"
+      xmlns:th="http://www.thymeleaf.org">
+<head><title>Créer un Dossier Patient - HealthTrack</title></head>
+<body>
+<main>
+    <div class="container my-5">
+        <div class="d-flex align-items-center mb-4">
+            <a th:href="@{/medecins/dashboard}" class="btn btn-outline-secondary me-3">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h1 class="display-5 fw-bold mb-0">
+                <i class="fas fa-file-medical me-2 text-success"></i>Créer un Dossier Patient
+            </h1>
+        </div>
+
+        <!-- Info patient -->
+        <div class="alert alert-info mb-4" th:if="${rendezVous != null}">
+            <strong>Patient :</strong>
+            <span th:text="${rendezVous.patient?.user?.prenom}"></span>
+            <span th:text="${rendezVous.patient?.user?.nom}"></span> –
+            <span th:text="${rendezVous.patient?.user?.email}"></span>
+            | <strong>RDV :</strong>
+            <span th:text="${#temporals.format(rendezVous.dateRendezVous, 'dd/MM/yyyy HH:mm')}"></span>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form th:action="@{/medecins/creer-dossier}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <input type="hidden" name="rendezVousId" th:value="${rendezVous?.rendezVousID}"/>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Nom complet du patient *</label>
+                            <input type="text" class="form-control" name="nomComplet"
+                                   th:value="${rendezVous?.patient?.user?.prenom + ' ' + rendezVous?.patient?.user?.nom}"
+                                   required/>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">N° Dossier</label>
+                            <input type="text" class="form-control" name="numeroDossier"
+                                   th:value="${nextNumeroDossier}" readonly/>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Date de consultation *</label>
+                            <input type="datetime-local" class="form-control" id="dateConsultation"
+                                   name="dateConsultation" readonly required/>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Âge *</label>
+                            <input type="number" class="form-control" name="age" min="0" max="150" required/>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Sexe *</label>
+                            <select class="form-select" name="sexe" required>
+                                <option value="">--</option>
+                                <option value="Masculin">Masculin</option>
+                                <option value="Féminin">Féminin</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Taille (cm) *</label>
+                            <input type="number" step="0.01" class="form-control" id="taille" name="taille" required/>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Poids (kg) *</label>
+                            <input type="number" step="0.01" class="form-control" id="poids" name="poids" required/>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">IMC</label>
+                            <input type="number" step="0.01" class="form-control" name="imc" id="imc" readonly/>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Tension artérielle *</label>
+                            <input type="text" class="form-control" name="tensionArterielle"
+                                   placeholder="Ex: 120/80" required/>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Fréq. cardiaque (bpm) *</label>
+                            <input type="number" class="form-control" name="frequenceCardiaque" required/>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Température (°C) *</label>
+                            <input type="number" step="0.1" class="form-control" name="temperature" required/>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">HbA1c (%)</label>
+                            <input type="number" step="0.01" class="form-control" name="hba1c"/>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Cholestérol (mg/dL)</label>
+                            <input type="number" step="0.01" class="form-control" name="cholesterol"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Allergies *</label>
+                            <input type="text" class="form-control" name="allergies"
+                                   placeholder="Aucune / Liste des allergies" required/>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Diagnostic</label>
+                        <textarea class="form-control" name="diagnostic" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Traitement</label>
+                        <textarea class="form-control" name="traitement" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Notes</label>
+                        <textarea class="form-control" name="notes" rows="2"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fas fa-save me-2"></i>Créer le dossier et générer le PDF
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Date de consultation : heure locale du navigateur au chargement
+        (function () {
+            var now = new Date();
+            var pad = function (n) { return n < 10 ? '0' + n : n; };
+            var local = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) +
+                        'T' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+            document.getElementById('dateConsultation').value = local;
+        })();
+
+        // IMC automatique
+        (function () {
+            var t = document.getElementById('taille');
+            var p = document.getElementById('poids');
+            var i = document.getElementById('imc');
+            function calc() {
+                var tv = parseFloat(t.value), pv = parseFloat(p.value);
+                if (tv > 0 && pv > 0) {
+                    var m = tv / 100;
+                    i.value = (pv / (m * m)).toFixed(2);
+                } else {
+                    i.value = '';
+                }
+            }
+            t.addEventListener('input', calc);
+            p.addEventListener('input', calc);
+        })();
+    </script>
+</main>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Administration - HealthTrack</title>
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css"/>
+</head>
+<body>
+<main>
+    <div class="container my-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="display-5 fw-bold">
+                    <i class="fas fa-shield-alt me-2 text-primary"></i>Administration
+                </h1>
+                <p class="text-muted">Gérez les médecins et consultez les statistiques</p>
+            </div>
+            <a th:href="@{/admin/liste-users}" class="btn btn-primary">
+                <i class="fas fa-users me-2"></i>Liste des Utilisateurs
+            </a>
+        </div>
+
+        <!-- Stats -->
+        <div class="row mb-4" data-aos="fade-up">
+            <div class="col-md-3 mb-3">
+                <div class="card border-0 shadow-sm h-100 bg-primary text-white">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50">Total Rendez-vous</h6>
+                            <h2 th:text="${totalRendezVous}">0</h2>
+                        </div>
+                        <i class="fas fa-calendar-check fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card border-0 shadow-sm h-100 bg-success text-white">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50">Médecins validés</h6>
+                            <h2 th:text="${totalMedecins}">0</h2>
+                        </div>
+                        <i class="fas fa-user-md fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card border-0 shadow-sm h-100 bg-warning text-white">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50">En attente</h6>
+                            <h2 th:text="${#lists.size(medecinsEnAttente)}">0</h2>
+                        </div>
+                        <i class="fas fa-clock fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card border-0 shadow-sm h-100 bg-info text-white">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50">Total Patients</h6>
+                            <h2 th:text="${totalPatients}">0</h2>
+                        </div>
+                        <i class="fas fa-users fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Médecins en attente -->
+        <div class="card border-0 shadow-sm mb-4" data-aos="fade-up">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Médecins en attente de validation
+                    (<span th:text="${#lists.size(medecinsEnAttente)}"></span>)
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive" th:if="${not #lists.isEmpty(medecinsEnAttente)}">
+                    <table class="table table-hover" id="tableEnAttente">
+                        <thead>
+                            <tr>
+                                <th>Nom</th><th>Email</th><th>Spécialité</th>
+                                <th>CIN</th><th>Attestation</th><th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="medecin : ${medecinsEnAttente}">
+                                <td>
+                                    <span th:text="${medecin.user?.prenom}"></span>
+                                    <span th:text="${medecin.user?.nom}"></span>
+                                </td>
+                                <td th:text="${medecin.user?.email}"></td>
+                                <td th:text="${medecin.specialite}"></td>
+                                <td th:text="${medecin.cin}"></td>
+                                <td>
+                                    <a th:href="${medecin.attestation}" target="_blank"
+                                       class="btn btn-sm btn-outline-info"
+                                       th:if="${medecin.attestation != null}">
+                                        <i class="fas fa-file me-1"></i>Voir
+                                    </a>
+                                    <span class="text-muted" th:unless="${medecin.attestation != null}">Non fournie</span>
+                                </td>
+                                <td>
+                                    <form th:action="@{/admin/valider-medecin}" method="post" class="d-inline">
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                        <input type="hidden" name="medecinId" th:value="${medecin.medecinID}"/>
+                                        <input type="hidden" name="valide" value="true"/>
+                                        <button type="submit" class="btn btn-sm btn-success"
+                                                onclick="return confirm('Valider ce médecin ?')">
+                                            <i class="fas fa-check me-1"></i>Valider
+                                        </button>
+                                    </form>
+                                    <form th:action="@{/admin/supprimer-medecin}" method="post" class="d-inline ms-1">
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                        <input type="hidden" name="medecinId" th:value="${medecin.medecinID}"/>
+                                        <button type="submit" class="btn btn-sm btn-danger"
+                                                onclick="return confirm('Supprimer ce médecin ? Cette action est irréversible.')">
+                                            <i class="fas fa-trash me-1"></i>Supprimer
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="alert alert-info" th:if="${#lists.isEmpty(medecinsEnAttente)}">
+                    <i class="fas fa-info-circle me-2"></i>Aucun médecin en attente.
+                </div>
+            </div>
+        </div>
+
+        <!-- Médecins validés -->
+        <div class="card border-0 shadow-sm" data-aos="fade-up">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-check-circle me-2"></i>
+                    Médecins validés (<span th:text="${#lists.size(medecinsValides)}"></span>)
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive" th:if="${not #lists.isEmpty(medecinsValides)}">
+                    <table class="table table-hover" id="tableValides">
+                        <thead>
+                            <tr><th>Nom</th><th>Email</th><th>Spécialité</th><th>CIN</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="medecin : ${medecinsValides}">
+                                <td>
+                                    <span th:text="${medecin.user?.prenom}"></span>
+                                    <span th:text="${medecin.user?.nom}"></span>
+                                </td>
+                                <td th:text="${medecin.user?.email}"></td>
+                                <td th:text="${medecin.specialite}"></td>
+                                <td th:text="${medecin.cin}"></td>
+                                <td>
+                                    <form th:action="@{/admin/valider-medecin}" method="post" class="d-inline">
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                        <input type="hidden" name="medecinId" th:value="${medecin.medecinID}"/>
+                                        <input type="hidden" name="valide" value="false"/>
+                                        <button type="submit" class="btn btn-sm btn-warning"
+                                                onclick="return confirm('Désactiver ce médecin ?')">
+                                            <i class="fas fa-times me-1"></i>Désactiver
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="alert alert-info" th:if="${#lists.isEmpty(medecinsValides)}">
+                    <i class="fas fa-info-circle me-2"></i>Aucun médecin validé.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            var dtOpts = {
+                language: { search: "Rechercher :", zeroRecords: "Aucun résultat",
+                    info: "Affichage de _START_ à _END_ sur _TOTAL_",
+                    paginate: { previous: "Précédent", next: "Suivant" }
+                },
+                pageLength: 25
+            };
+            if ($('#tableEnAttente tbody tr').length) $('#tableEnAttente').DataTable(Object.assign({}, dtOpts, { columnDefs: [{orderable:false, targets:[5]}] }));
+            if ($('#tableValides tbody tr').length)   $('#tableValides').DataTable(Object.assign({}, dtOpts, { columnDefs: [{orderable:false, targets:[4]}] }));
+        });
+    </script>
+</main>
+</body>
+</html>

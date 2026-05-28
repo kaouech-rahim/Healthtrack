@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Tableau de bord Médecin - HealthTrack</title>
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css"/>
+</head>
+<body>
+<main>
+    <div class="container my-5">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="display-5 fw-bold">
+                    <i class="fas fa-user-md me-2 text-primary"></i>
+                    Bienvenue, Dr. <span th:text="${user?.prenom}"></span> <span th:text="${user?.nom}"></span>
+                </h1>
+                <p class="text-muted">Gérez vos rendez-vous et votre profil</p>
+            </div>
+        </div>
+
+        <!-- Profil + Stats -->
+        <div class="row mb-4" data-aos="fade-up">
+            <div class="col-md-4 mb-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h5><i class="fas fa-user-circle me-2 text-primary"></i>Profil</h5>
+                        <hr/>
+                        <p><strong>Nom :</strong> Dr. <span th:text="${user?.prenom}"></span> <span th:text="${user?.nom}"></span></p>
+                        <p><strong>Email :</strong> <span th:text="${user?.email}"></span></p>
+                        <p><strong>Téléphone :</strong>
+                            <span th:text="${user?.numTel != null ? user.numTel : 'Non renseigné'}"></span></p>
+                        <p><strong>Spécialité :</strong> <span th:text="${medecin?.specialite}"></span></p>
+                        <p><strong>CIN :</strong> <span th:text="${medecin?.cin}"></span></p>
+                        <p th:if="${medecin?.latitude != null and medecin?.longitude != null}">
+                            <strong>Localisation :</strong>
+                            <a th:href="'https://www.google.com/maps?q=' + ${medecin.latitude} + ',' + ${medecin.longitude}"
+                               target="_blank" class="text-decoration-none">
+                                <i class="fas fa-map-marker-alt me-1"></i>Voir sur la carte
+                            </a>
+                        </p>
+                        <p>
+                            <strong>Statut :</strong>
+                            <span class="badge bg-success" th:if="${medecin?.valide}">Validé</span>
+                            <span class="badge bg-warning" th:unless="${medecin?.valide}">En attente</span>
+                        </p>
+                        <hr/>
+                        <a th:href="@{/account/profile}" class="btn btn-outline-primary btn-sm w-100">
+                            <i class="fas fa-edit me-1"></i>Modifier mon profil
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-8 mb-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h5><i class="fas fa-chart-bar me-2 text-primary"></i>Statistiques</h5>
+                        <hr/>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="border rounded p-3 text-center bg-light">
+                                    <i class="fas fa-calendar-check fa-2x text-primary mb-2"></i>
+                                    <div class="h4 text-primary" th:text="${#lists.size(rendezVousAVenir)}">0</div>
+                                    <small class="text-muted">À venir</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="border rounded p-3 text-center bg-light">
+                                    <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                                    <div class="h4 text-success" th:text="${#lists.size(rendezVousTermines)}">0</div>
+                                    <small class="text-muted">Terminés</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="border rounded p-3 text-center bg-light">
+                                    <i class="fas fa-times-circle fa-2x text-danger mb-2"></i>
+                                    <div class="h4 text-danger" th:text="${#lists.size(rendezVousAnnules)}">0</div>
+                                    <small class="text-muted">Annulés</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <a th:href="@{/medecins/dossiers}" class="btn btn-success w-100">
+                                <i class="fas fa-folder-open me-2"></i>Mes dossiers patients
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rendez-vous à venir -->
+        <div class="card border-0 shadow-sm mb-4" data-aos="fade-up">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-calendar-alt me-2"></i>
+                    Rendez-vous à venir (<span th:text="${#lists.size(rendezVousAVenir)}"></span>)
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive" th:if="${not #lists.isEmpty(rendezVousAVenir)}">
+                    <table class="table table-hover" id="tableAVenir">
+                        <thead>
+                            <tr><th>Date / Heure</th><th>Patient</th><th>Email</th><th>Tél.</th><th>Statut</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="rdv : ${rendezVousAVenir}">
+                                <td th:text="${#temporals.format(rdv.dateRendezVous, 'dd/MM/yyyy HH:mm')}"></td>
+                                <td>
+                                    <span th:text="${rdv.patient?.user?.prenom}"></span>
+                                    <span th:text="${rdv.patient?.user?.nom}"></span>
+                                </td>
+                                <td th:text="${rdv.patient?.user?.email}"></td>
+                                <td th:text="${rdv.patient?.user?.numTel != null ? rdv.patient.user.numTel : 'N/A'}"></td>
+                                <td>
+                                    <span th:text="${rdv.statut}"
+                                          th:class="${rdv.statut == 'Confirmé' ? 'badge bg-success' :
+                                                      rdv.statut == 'En attente' ? 'badge bg-warning' : 'badge bg-secondary'}">
+                                    </span>
+                                </td>
+                                <td>
+                                    <form th:action="@{/medecins/update-statut}" method="post" class="d-inline"
+                                          th:if="${rdv.statut == 'En attente'}">
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                        <input type="hidden" name="rendezVousId" th:value="${rdv.rendezVousID}"/>
+                                        <input type="hidden" name="statut" value="Confirmé"/>
+                                        <button type="submit" class="btn btn-sm btn-success">
+                                            <i class="fas fa-check me-1"></i>Confirmer
+                                        </button>
+                                    </form>
+                                    <a th:if="${rdv.statut == 'Confirmé'}"
+                                       th:href="@{/medecins/creer-dossier(rendezVousId=${rdv.rendezVousID})}"
+                                       class="btn btn-sm btn-success">
+                                        <i class="fas fa-file-medical me-1"></i>Créer dossier
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="alert alert-info" th:if="${#lists.isEmpty(rendezVousAVenir)}">
+                    <i class="fas fa-info-circle me-2"></i>Aucun rendez-vous à venir.
+                </div>
+            </div>
+        </div>
+
+        <!-- Historique -->
+        <div class="card border-0 shadow-sm" data-aos="fade-up">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-history me-2"></i>
+                    Historique (<span th:text="${#lists.size(rendezVousPasses)}"></span>)
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive" th:if="${not #lists.isEmpty(rendezVousPasses)}">
+                    <table class="table table-hover" id="tablePasses">
+                        <thead>
+                            <tr><th>Date / Heure</th><th>Patient</th><th>Email</th><th>Statut</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="rdv : ${rendezVousPasses}">
+                                <td th:text="${#temporals.format(rdv.dateRendezVous, 'dd/MM/yyyy HH:mm')}"></td>
+                                <td>
+                                    <span th:text="${rdv.patient?.user?.prenom}"></span>
+                                    <span th:text="${rdv.patient?.user?.nom}"></span>
+                                </td>
+                                <td th:text="${rdv.patient?.user?.email}"></td>
+                                <td>
+                                    <span th:text="${rdv.statut}"
+                                          th:class="${rdv.statut == 'Terminé' ? 'badge bg-success' :
+                                                      rdv.statut == 'Annulé'  ? 'badge bg-danger'  : 'badge bg-secondary'}">
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="alert alert-info" th:if="${#lists.isEmpty(rendezVousPasses)}">
+                    <i class="fas fa-info-circle me-2"></i>Aucun rendez-vous passé.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            var opts = { language:{ search:"Rechercher :", info:"_START_ à _END_ / _TOTAL_",
+                paginate:{previous:"Précédent",next:"Suivant"} }, pageLength:10 };
+            if ($('#tableAVenir tbody tr').length) $('#tableAVenir').DataTable(Object.assign({}, opts, {columnDefs:[{orderable:false,targets:[5]}]}));
+            if ($('#tablePasses tbody tr').length)  $('#tablePasses').DataTable(opts);
+        });
+    </script>
+</main>
+</body>
+</html>

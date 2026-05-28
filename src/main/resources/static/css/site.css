@@ -1,0 +1,227 @@
+/* ─── site.css – HealthTrack ────────────────────────────────────────────
+   Styles spécifiques au site, complémentaires à Bootstrap et design-system.
+   ──────────────────────────────────────────────────────────────────────── */
+
+/* ─── Navbar ───────────────────────────────────────────────────────────── */
+.navbar {
+    background-color: var(--ht-navbar-bg) !important;
+    border-bottom: 1px solid var(--ht-border);
+    transition: background-color .25s ease;
+}
+.navbar-brand { font-size: 1.4rem; letter-spacing: -.02em; }
+.nav-link { transition: color .2s; }
+.nav-link:hover { color: var(--ht-primary) !important; }
+
+/* ─── Hero Section ──────────────────────────────────────────────────────── */
+.hero-section {
+    padding: 5rem 0;
+    position: relative;
+    overflow: hidden;
+}
+.bg-gradient-hero {
+    background: var(--ht-gradient-hero) !important;
+    color: #fff;
+}
+.hero-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+}
+
+/* ─── Cards ────────────────────────────────────────────────────────────── */
+.card {
+    background-color: var(--ht-card-bg);
+    border-color: var(--ht-border);
+    border-radius: var(--ht-radius-lg);
+    transition: background-color .25s, box-shadow .25s;
+}
+.card:hover { box-shadow: var(--ht-shadow-md); }
+.card-header { border-bottom-color: var(--ht-border); }
+
+/* ─── Buttons ──────────────────────────────────────────────────────────── */
+.btn { border-radius: var(--ht-radius); transition: all .2s; }
+.btn-primary:hover  { background-color: var(--ht-primary-dark); border-color: var(--ht-primary-dark); }
+.btn-outline-primary:hover { color: #fff; }
+
+/* ─── Forms ────────────────────────────────────────────────────────────── */
+.form-control,
+.form-select {
+    background-color: var(--ht-input-bg);
+    border-color: var(--ht-input-border);
+    color: var(--ht-input-color);
+    border-radius: var(--ht-radius);
+    transition: border-color .2s, box-shadow .2s, background-color .25s, color .25s;
+}
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--ht-input-bg);
+    color: var(--ht-input-color);
+    border-color: var(--ht-primary);
+    box-shadow: 0 0 0 .2rem rgba(13, 110, 253, .15);
+}
+
+/* ─── Tables ───────────────────────────────────────────────────────────── */
+.table {
+    color: var(--ht-text);
+    border-color: var(--ht-border);
+}
+.table-striped > tbody > tr:nth-of-type(odd) > td {
+    background-color: var(--ht-table-stripe);
+}
+.table-hover > tbody > tr:hover > td {
+    background-color: rgba(13, 110, 253, .06);
+}
+
+/* ─── Dropdowns ─────────────────────────────────────────────────────────── */
+.dropdown-menu {
+    background-color: var(--ht-dropdown-bg);
+    border-color: var(--ht-border);
+    border-radius: var(--ht-radius);
+    box-shadow: var(--ht-shadow-md);
+}
+.dropdown-item { color: var(--ht-text); transition: background-color .15s; }
+.dropdown-item:hover { background-color: rgba(13, 110, 253, .1); color: var(--ht-primary); }
+
+/* ─── Alerts ───────────────────────────────────────────────────────────── */
+.alert { border-radius: var(--ht-radius); }
+
+/* ─── Badges ───────────────────────────────────────────────────────────── */
+.badge { border-radius: var(--ht-radius); font-weight: 500; }
+
+/* ─── Footer ───────────────────────────────────────────────────────────── */
+footer {
+    background-color: var(--ht-footer-bg) !important;
+    border-top: 1px solid var(--ht-border);
+    color: var(--ht-text);
+    transition: background-color .25s;
+}
+footer a { color: var(--ht-text-muted); transition: color .2s; }
+footer a:hover { color: var(--ht-primary); }
+
+/* ─── Dark mode overrides (non-Bootstrap components) ──────────────────── */
+[data-theme="dark"] .bg-light,
+[data-theme="dark"] .bg-light.card-body { background-color: var(--ht-surface) !important; }
+
+[data-theme="dark"] .text-muted { color: var(--ht-text-muted) !important; }
+
+[data-theme="dark"] .border,
+[data-theme="dark"] .border-bottom,
+[data-theme="dark"] .border-top { border-color: var(--ht-border) !important; }
+
+[data-theme="dark"] .table { --bs-table-bg: transparent; }
+
+[data-theme="dark"] .alert-info {
+    background-color: rgba(13, 202, 240, .1);
+    border-color: rgba(13, 202, 240, .25);
+    color: #7dd3fc;
+}
+[data-theme="dark"] .alert-success {
+    background-color: rgba(25, 135, 84, .15);
+    border-color: rgba(25, 135, 84, .3);
+    color: #86efac;
+}
+[data-theme="dark"] .alert-danger {
+    background-color: rgba(220, 53, 69, .15);
+    border-color: rgba(220, 53, 69, .3);
+    color: #fca5a5;
+}
+
+[data-theme="dark"] .modal-content {
+    background-color: var(--ht-surface);
+    color: var(--ht-text);
+    border-color: var(--ht-border);
+}
+
+/* ─── Stats cards on dashboards ─────────────────────────────────────────── */
+.stat-card {
+    border-radius: var(--ht-radius-lg);
+    padding: 1.5rem;
+    text-align: center;
+    transition: transform .2s, box-shadow .2s;
+}
+.stat-card:hover { transform: translateY(-4px); box-shadow: var(--ht-shadow-md); }
+.stat-card .stat-value { font-size: 2rem; font-weight: 700; }
+
+/* ─── Leaflet / map (Bootstrap img rules break tile layout) ─────────────── */
+.leaflet-container img,
+.leaflet-container svg,
+img.leaflet-tile,
+.leaflet-tile-container img {
+    max-width: none !important;
+    max-height: none !important;
+    width: auto;
+    padding: 0;
+    border: none;
+}
+.leaflet-container {
+    font-family: inherit;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+.leaflet-pane,
+.leaflet-map-pane,
+.leaflet-tile-pane {
+    z-index: auto;
+}
+
+/* Signup: AOS/transform on ancestors breaks tile positioning */
+.signup-page .card,
+.signup-page .map-wrapper,
+.signup-page #map {
+    transform: none !important;
+    filter: none !important;
+    perspective: none !important;
+}
+.signup-page .card.aos-init,
+.signup-page .card.aos-animate {
+    transform: none !important;
+    opacity: 1 !important;
+}
+
+.map-wrapper {
+    position: relative;
+    width: 100%;
+    height: 350px;
+    min-height: 280px;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: var(--ht-radius);
+    border: 1px solid var(--ht-border);
+    background: var(--ht-surface);
+}
+.map-wrapper #map {
+    width: 100%;
+    height: 100%;
+    min-height: 280px;
+}
+@media (max-width: 575.98px) {
+    .map-wrapper,
+    .map-wrapper #map { height: 280px; min-height: 280px; }
+}
+
+/* ─── Scrollbar (modern browsers) ───────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--ht-border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ht-text-muted); }
+
+/* ─── Loader / spinner ──────────────────────────────────────────────────── */
+.ht-loading {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid transparent;
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: ht-spin .6s linear infinite;
+}
+@keyframes ht-spin { to { transform: rotate(360deg); } }
+
+/* ─── Print ─────────────────────────────────────────────────────────────── */
+@media print {
+    .navbar, footer, .btn, .alert-dismissible .btn-close { display: none !important; }
+    body { background: #fff; color: #000; }
+}

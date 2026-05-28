@@ -1,0 +1,49 @@
+spring:
+  datasource:
+    url: jdbc:sqlite:./healthtrack.db
+    driver-class-name: org.sqlite.JDBC
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.community.dialect.SQLiteDialect
+        format_sql: true
+    open-in-view: false
+
+  thymeleaf:
+    cache: false          # true en production
+    prefix: classpath:/templates/
+    suffix: .html
+    encoding: UTF-8
+
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+
+  mvc:
+    hiddenmethod:
+      filter:
+        enabled: true
+    throw-exception-if-no-handler-found: true
+
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+# ─── JWT ───────────────────────────────────────────────────────────────────────
+# IMPORTANT: Remplacez ce secret en production par une valeur aléatoire forte
+# (base64 d'au moins 32 octets pour HS256)
+jwt:
+  secret: c2VjcmV0a2V5LWhlYWx0aHRyYWNrLWp3dC1zZWNyZXQta2V5LTIwMjQ=
+  expiration: 1800000   # 30 minutes en millisecondes
+
+# ─── Logging ───────────────────────────────────────────────────────────────────
+logging:
+  level:
+    com.healthtrack: DEBUG
+    org.springframework.security: WARN
